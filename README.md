@@ -1,78 +1,34 @@
-# sql
-sql project on pizza 
-show databases;
-create database projectpizza;
+# Pizza Sales Analysis (SQL)
 
-create table orders (
-order_id int not null,
-order_date date not null,
-order_time time not null,
-primary key (order_id) );
+SQL project that answers common sales questions for a pizza restaurant: how many orders, how much revenue, which pizzas sell best, and when people order.
 
-create table order_details (
-order_details_id int not null,
-order_id int not null,
-pizza_id text not null,
-quantity int not null,
-primary key(order_details_id) );
+## Data
+Four tables in a MySQL database (`projectpizza`):
 
--- Retrieve the total number of orders placed.
-select count(orders_id) from orders as total_orders;
+| Table | What it holds |
+|---|---|
+| `orders` | one row per order: order_id, order_date, order_time |
+| `order_details` | items in each order: order_details_id, order_id, pizza_id, quantity |
+| `pizzas` | pizza_id, size, price, link to pizza type |
+| `pizza_types` | name, category, ingredients |
 
--- Calculate the total revenue generated from pizza sales.
-SELECT 
-    ROUND(SUM(order_details.quantity * pizzas.price),
-            2) AS total_sales
-FROM
-    order_details
-        JOIN
-    pizzas ON pizzas.pizza_id = order_details.pizza_id
-    
--- Identify the highest-priced pizza.
-SELECT 
-    pizza_types.name, pizzas.price
-FROM
-    pizza_types
-        JOIN
-    pizzas ON pizza_types.pizza_type_id = pizzas.pizza_type_id
-ORDER BY pizzas.price DESC
-LIMIT 1;
 
--- Identify the most common pizza size ordered
-select quantity, count(order_details_id)
-from order_details group by	quantity;
+## Questions answered
+1. Total number of orders placed
+2. Total revenue from pizza sales
+3. Highest-priced pizza
+4. Most common pizza size ordered
+5. Top 5 most ordered pizza types, with quantities
+6. Total quantity ordered per pizza category
+7. Distribution of orders by hour of the day
 
-select pizzas.size, count(order_details.order_details_id) as order_count
-from pizzas  join order_details
-on pizzas.pizza_id = order_details.pizza_id
-group by pizzas.size order by order_count desc;
+## SQL skills used
+Joins across 2 to 3 tables, SUM and COUNT, GROUP BY, ORDER BY with LIMIT, HOUR() for time analysis, aliases.
 
--- List the top 5 most ordered pizza types along with their quantities.
-SELECT 
-    pizza_types.name, SUM(order_details.quantity) AS quantity
-FROM
-    pizza_types
-        JOIN
-    pizzas ON pizza_types.pizza_type_id = pizzas.pizza_type_id
-        JOIN
-    order_details ON order_details.pizza_id = pizzas.pizza_id
-GROUP BY pizza_types.name
-ORDER BY quantity DESC
-LIMIT 5;
+## Files
+- `queries.sql`: all queries with comments
 
--- Join the necessary tables to find the total quantity of each pizza category ordered
-SELECT 
-    pizza_types.category,
-    SUM(order_details.quantity) AS quantity
-FROM
-    pizza_types
-        JOIN
-    pizzas ON pizza_types.pizza_type_id = pizzas.pizza_type_id
-        JOIN
-    order_details ON order_details.pizza_id = pizzas.pizza_id
-GROUP BY pizza_types.category
-ORDER BY quantity DESC;
-
--- Determine the distribution of orders by hour of the day.
-select hour(order_time) as hour ,count(order_id) as Order_count from orders
-group by hour(order_time);
+## Next steps
+- Add revenue by month and by category
+- Use window functions to rank pizzas within each category
+- Build a Power BI dashboard on the same data
